@@ -1,6 +1,0 @@
-{
-  "name": "Kiran Store",
-  "description": "Kiran Store — Freshness, Value & Convenience. Online neighborhood supermarket serving Dumardaga to Bariatu, Ranchi.",
-  "requestFramePermissions": ["geolocation", "camera", "microphone"],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
