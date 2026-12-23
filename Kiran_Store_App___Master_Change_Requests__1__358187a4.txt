@@ -1,0 +1,196 @@
+Kiran Store App — Master Change Requests (Compiled)
+
+A single reference document compiling the master prompts and change requests sent for the Kiran Store build.
+
+1. Inventory — Packet or Loose
+
+- When adding any new product in Inventory, first ask the owner to choose "Packet" or "Loose".
+- Packet: fixed price per unit/packet (current setup).
+- Loose: store a per-unit rate (e.g. price per kg) for items sold by weight, like sugar, rice, dal, etc.
+
+2. Billing — Quantity/Price Calculator for Loose Items
+
+- When a Loose item is added to a bill, show two entry-mode options: "Quantity" or "Price".
+- Quantity mode: owner enters the weight needed (grams/kg); system automatically calculates and shows the price, based on the item's stored per-unit rate.
+  - Example: Sugar @ ₹50/kg → entering 1 kg shows ₹50.
+- Price mode: owner enters the rupee amount the customer wants to spend; system automatically calculates and shows the corresponding quantity.
+  - Example: Sugar @ ₹50/kg → entering ₹20 shows 400g (0.4 kg).
+- Whichever mode is used, the calculated line item (item, quantity, price) is added directly to the bill.
+- Apply without altering any other existing sections.
+
+3. Login Role-Gating (Owner vs Customer)
+
+Problem: the login page shows account-type options (Owner/Customer) to everyone the same way, regardless of phone number.
+
+Required behavior:
+
+- The app maintains a list of the 3 registered owner phone numbers.
+- When a phone number is entered at login (before or during OTP verification):
+  - Matches a registered owner number → show the "Owner account" option (Owner Dashboard access).
+  - Does not match → do not show "Owner account" at all; only the "Customer account" flow is available.
+- Must be enforced by the phone number itself, not a manual role toggle — a non-owner number must have no way to reach the Owner Dashboard, even by trying to select "Owner" manually.
+- The Delivery Boy login option keeps its existing rule: hidden by default, shown only once an owner has added that specific delivery person's number from the Owner Dashboard.
+
+4. Billing & Barcode Master Prompt
+
+Billing calculator — must be 100% accurate
+
+- Fix the billing section completely; it is not currently generating correct bills.
+- As soon as a product + quantity (or price, for loose items) is entered, instantly calculate and generate the bill with 100% accuracy — correct unit price × quantity, correct totals, no rounding errors, no mismatches.
+- Applies across Packet pricing, Loose per-unit rate, taxes, discounts, and udhaar entries.
+- Re-verify the calculation logic end-to-end; this must never silently produce a wrong bill total.
+
+Barcode scanner — improve and make glitch-free (top priority)
+
+- Inside the Billing section, used for in-store billing.
+- Support two scanning methods:
+  - Scan via the device's own mobile camera (in-app camera scan).
+  - Connect/link an external physical barcode scanner device, feeding scanned codes directly into the billing input.
+- The external/physical path must be completely glitch-free: every scan reliably registers the correct product every time — no missed scans, no duplicate entries, no wrong-product matches, no input lag.
+- Handle edge cases: scanning the same item twice in quick succession; a barcode not found in the catalog (clear "not found" message, not a silent failure or crash); rapid consecutive scans during busy billing.
+- A successful scan (either method) auto-fills the product into the current bill with its correct price/rate.
+
+In-store billing — online/offline option
+
+- Add a simple Online/Offline selector before finalizing a walk-in bill; save this choice against that bill in billing history.
+
+Priority: the barcode scanner and billing calculator are the highest-priority fixes — the rest of the billing flow depends on them.
+
+5. Combined Master Prompt — Location, Delivery Map, Search, Billing & Barcode
+
+Store location — exact pin
+
+- Store: New Kiran Store, Basant Vihar Colony, Krishna Pura, Ohdar Village, Buti, Ranchi, Jharkhand 834012.
+- Exact Google Maps pin: https://maps.app.goo.gl/eXaFyFFNdKxF6D4WA
+- Set the map marker using this exact pinned location (not an approximate address lookup).
+- This is the fixed origin point for all delivery distance/ETA calculations.
+
+Delivery Boy map — accuracy fix (must be 100% accurate)
+
+- Delivery person's live GPS must update in real time, with no drift, lag, or stale positions.
+- The customer's order-tracking screen must reflect this same accurate live location, showing distance/ETA in minutes from the store's exact pin.
+- Same top priority as the billing calculator and barcode scanner.
+
+Search bar with voice typing
+
+- Add a search bar to the app for finding products.
+- Add a voice-typing/voice-search icon alongside it — tapping it lets the user speak their query instead of typing, filling the search bar with the recognized text.
+
+Billing calculator & barcode scanner — same 100%-accuracy and glitch-free requirements as Section 4.
+
+In-store billing online/offline option — same as Section 4.
+
+Priority: the delivery map fix, billing calculator, and barcode scanner are treated as the highest priority.
+
+6. Store Location — Reference Data
+
+- Alternate location link: https://maps.app.goo.gl/YGbpeEwEzpU4GyTU6?g_st=ac
+- Structured address:
+  - Colony: Basant Vihar Colony (Vasant Vihar Colony)
+  - Pocket: Krishna Pura
+  - Area/Village: Ohdar Village, Buti (near Khelgaon)
+  - City: Ranchi
+  - State: Jharkhand
+  - PIN code: 834012
+  - Country: India
+- Approximate coordinates: latitude 23.3941, longitude 85.3789 — noted as approximate, since the exact pin coordinates aren't public on Google Maps' record.
+
+7. Track Delivery Option
+
+- For every online order, the customer's phone should have a dedicated "Track Delivery" option.
+- Opening it shows, on a map: the delivery boy's exact current location, the distance remaining, and the estimated time to arrival — all live-updating, matching the same 100%-accuracy requirement already set for the Delivery Boy map fix.
+
+8. Max Accuracy — Billing + Map + Owner Login Fix
+
+Billing calculator — maximum accuracy (critical, zero tolerance for errors)
+
+- Every single calculation must be correct, every time, with no exceptions.
+- Instant, perfectly accurate calculation on product + quantity/price entry: correct unit price × quantity, correct totals, no rounding errors, no mismatches.
+- Covers Packet pricing, Loose per-unit rate conversions, taxes, discounts, and udhaar entries — all must total correctly without fail.
+- Re-verify the full calculation logic end-to-end; must never silently produce a wrong bill total.
+
+Map accuracy — improve as much as possible
+
+- Use the exact Google Maps pin above as the fixed origin point for all map and delivery-distance calculations.
+- Delivery Boy's live location map must update in real time with no drift, lag, or stale positions — pushed to the highest accuracy possible.
+- Customer's "Track Delivery" screen must reflect this same accurate live location, with distance and ETA in minutes, continuously updating.
+- Map accuracy is treated as equally critical as the billing calculator.
+
+Owner login — fix role-gating ("the owner problem")
+
+- Fix: the "Owner account" option may currently be showing to everyone.
+- Check the phone number entered at login against the 3 registered owner numbers.
+- Match → show "Owner account" (Owner Dashboard access). No match → hide it entirely; only "Customer account" is available.
+- Enforced by the phone number itself, not a manual role toggle — a non-owner number must have no way to reach the Owner Dashboard, even by trying to select "Owner" manually.
+
+Priority: all three items above (billing, map, owner login) are the core reliability issues and are top priority.
+
+9. Payment, PhonePe Gateway & Bank Account Management System (Initial Version)
+
+Goal: a complete, self-service, two-sided Payment, PhonePe Gateway, and Bank Account Management system so a future buyer/owner can configure their own payment details from the UI without editing any code.
+
+Owner/Admin panel ("Payment & Bank Settings" page):
+
+- PhonePe gateway setup: Enable/Disable toggle; Sandbox vs Production environment selector; Client ID, Client Secret (masked, with show/hide), and Client Version fields; a "Test API Connection" button.
+- Direct UPI & QR fallback: Enable/Disable toggle; Merchant UPI ID and Business/Payee Name fields; a custom QR code image uploader.
+- Owner settlement bank account: Account Holder Name, Bank Name, Account Number, Confirm Account Number, IFSC Code (regex-validated: ^[A-Z]{4}0[A-Z0-9]{6}$), and Account Type (Savings/Current); the saved account number is masked in the display view (e.g. XXXX1234).
+- A built-in "How to Setup" guide drawer with step-by-step instructions on getting a PhonePe Client ID/Secret and switching Sandbox → Live.
+
+Backend security & dynamic routing:
+
+- Store settings and secrets securely in the database; never expose the PhonePe Client Secret to the frontend.
+- API routes: POST /api/phonepe/initiate (reads the owner's saved credentials, fetches an OAuth token from /v1/oauth/token, initiates payment via /checkout/v2/pay); GET /api/phonepe/status/:merchantOrderId and POST /api/phonepe/webhook (verify payment completion before marking an order Paid).
+
+Customer side (Checkout & "My Bank/UPI Details"):
+
+- The checkout screen dynamically loads whichever option(s) the owner has enabled: the PhonePe gateway (UPI/NetBanking/Cards) or Direct UPI (generated QR code + UPI deep-link + a UTR/reference-number entry field).
+- The Customer Profile gets a "Bank & UPI Details" tab where customers can add, edit, or delete their own UPI ID or bank account, so the owner can send refunds.
+
+Handover state: all owner fields default to empty, environment defaults to Sandbox, ready to hand over to a new buyer.
+
+10. Universal UPI & PhonePe Gateway System (Enhanced Version)
+
+Goal: the same system, made 100% glitch-free and working seamlessly across every major Indian UPI app — Google Pay, PhonePe, Paytm, BHIM, Amazon Pay, CRED, and bank UPI apps — on both mobile and desktop.
+
+Owner/Admin panel — same PhonePe and Direct UPI setup as Section 9, plus:
+
+- "Test API Connection" pings PhonePe OAuth and shows a clear green "Connected" or red error message.
+- Merchant UPI ID regex validation (^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z]{2,64}$) and an optional static QR upload.
+- An Owner UTR Verification Queue: an admin table of pending Direct UPI orders (Customer Name, Amount, Order ID, submitted 12-digit UTR) with "Approve Payment" and "Reject" buttons.
+- A "Setup Guide" modal in place of the drawer.
+
+Backend security, webhooks & anti-glitch architecture:
+
+- Encrypt the Client Secret and full bank account numbers at rest.
+- OAuth token caching with auto-refresh before expiry.
+- Idempotent status/webhook checks (via /checkout/v2/order/{merchantOrderId}/status) so an order is never marked paid twice or missed if the browser closes mid-payment.
+- Anti-glitch protections: disable "Pay Now" immediately on click with a loading spinner and a unique merchantOrderId per attempt, so double-taps never create duplicate charges; graceful timeout/error handling with a "Retry Payment" option instead of an infinite spinner; auto-poll /api/phonepe/status/:merchantOrderId every 3 seconds for up to 30 seconds after a payment redirect, until COMPLETED or FAILED is confirmed.
+
+Customer side — Universal Checkout:
+
+- Option A — Instant online payment (PhonePe gateway): opens PhonePe Standard Checkout, where the customer can pick Google Pay, PhonePe, Paytm, any UPI ID, QR code, NetBanking, or Card.
+- Option B — Direct UPI app/QR payment (universal intent):
+  - A live, dynamic UPI QR code pre-filled with the exact order amount.
+  - A universal "Pay with Any UPI App" button (upi://pay?...).
+  - Quick-launch buttons for Google Pay, PhonePe, Paytm, and BHIM, each with automatic fallback to the universal intent if that specific app isn't installed.
+  - A "Copy UPI ID" one-click button.
+  - A strictly validated 12-digit numeric UTR/reference-number field (^\d{12}$) to prevent fake or blank submissions.
+- Customer Profile keeps a "Bank & UPI Details" section (UPI ID with @ validation, or bank account with masked account number and IFSC) for refunds and cashback.
+
+Clean handover state: all owner fields empty, environment set to Sandbox, mobile-first responsive UI, zero console errors or broken links.
+
+Also requested: remove the "Kiran Wallet" feature from the app.
+
+11. Bank Account Linking, NetBanking & Secured Payment System (Owner Side, Multi-Account)
+
+Goal: a 100% glitch-free, self-service Bank Account Linking, NetBanking/Bank Transfer, and Secured Payment system, so a future buyer/owner can manage bank accounts, direct bank transfers, and secure customer payouts/refunds from the UI without editing code.
+
+Owner/Admin panel ("Bank Accounts & Secured Payments" dashboard):
+
+- The owner can link one or multiple bank accounts and mark one as the "Primary Settlement Account."
+- Fields with strict validation:
+  - Account Holder/Business Name
+  - Bank Name (searchable dropdown of major Indian banks — SBI, HDFC, ICICI, Axis, Kotak, PNB, Bank of Baroda, Canara, Union Bank, IndusInd, etc. + "Other")
+  - Account Number & Confirm Account Number (must match)
+
+> Note: the source instructions for this section cut off at this point — the remaining fields (IFSC code, account type, and any further validation or payout rules) weren't included in what was provided. These should follow the same pattern as the Owner Settlement Bank Account fields in Section 9 once the full requirements are available.
